@@ -27,10 +27,10 @@ import dev.chrisbanes.haze.hazeSource
 
 @Composable
 fun BottomBar(selected: Int, onSelected: (Int) -> Unit) {
-    val items = listOf("Dashboard" to R.drawable.ic_layout_dashboard, "Process" to R.drawable.ic_list, "Settings" to R.drawable.ic_settings)
+    val items = listOf("Dashboard" to R.drawable.ic_layout_dashboard, "Settings" to R.drawable.ic_settings)
     val haze = remember { HazeState() }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp).clip(RoundedCornerShape(24.dp))) {
-        val segmentWidth = (maxWidth - 8.dp) / 3
+        val segmentWidth = (maxWidth - 8.dp) / items.size
         val indicatorX by animateDpAsState(targetValue = segmentWidth * selected, animationSpec = tween(250), label = "selection")
         Box(Modifier.matchParentSize().hazeSource(haze).background(Color(0xfff2f2ef)))
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).hazeEffect(haze)
