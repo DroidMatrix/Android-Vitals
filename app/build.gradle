@@ -5,7 +5,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.compose'
 }
-def signingPath = System.getenv('ANDROID_VITALS_SIGNING_PROPERTIES') ?: "${System.getProperty('user.home')}/.config/android-vitals-signing/signing.properties"
+def signingPath = System.getenv('ANDROID_VITALS_SIGNING_PROPERTIES') ?: "${System.getProperty('user.home')}/.config/android-vitals-signing/original-signing.properties"
 def signingFile = file(signingPath)
 def signingValues = new Properties()
 if (signingFile.exists()) signingFile.withInputStream { signingValues.load(it) }
@@ -18,8 +18,8 @@ android {
         applicationId 'org.droidmatrix.androidvitals'
         minSdk 26
         targetSdk 35
-        versionCode 15
-        versionName '0.2.0-alpha.1'
+        versionCode 16
+        versionName '0.1.1-alpha.1'
     }
     signingConfigs {
         release {

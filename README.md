@@ -16,7 +16,7 @@ Ideas, bug reports, and contributions are welcome. Open an issue to start a disc
 
 ## Updates and builds
 
-The app checks GitHub for stable releases and, when enabled, alpha releases. It downloads the release APK, checks the package, version and signing certificate, then opens the Android installer for user confirmation. The first update from alpha 1 or 2 must be downloaded from GitHub because those versions open the releases page. Version 0.1.0 and earlier use a debug signing key. Future releases use a dedicated release key; see [release signing and migration](RELEASE_SIGNING.md).
+The app checks GitHub for stable releases and, when enabled, alpha releases. It downloads the release APK, checks the package, version and signing certificate, then opens the Android installer for user confirmation. The first update from alpha 1 or 2 must be downloaded from GitHub because those versions open the releases page. Releases use the original signing certificate for compatibility with 0.1.0. The separate 0.2.0-alpha.1 build used a different certificate; see [release signing](RELEASE_SIGNING.md).
 
 Build with Android SDK 35 and JDK 17: `./gradlew assembleRelease`.
 
