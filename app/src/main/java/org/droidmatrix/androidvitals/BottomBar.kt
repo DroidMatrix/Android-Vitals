@@ -26,8 +26,7 @@ import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 
 @Composable
-fun BottomBar() {
-    var selected by rememberSaveable { mutableIntStateOf(0) }
+fun BottomBar(selected: Int, onSelected: (Int) -> Unit) {
     val items = listOf("Dashboard" to R.drawable.ic_layout_dashboard, "Process" to R.drawable.ic_list, "Settings" to R.drawable.ic_settings)
     val haze = remember { HazeState() }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp).clip(RoundedCornerShape(24.dp))) {
@@ -42,7 +41,7 @@ fun BottomBar() {
                 items.forEachIndexed { index, item ->
                     Row(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp))
                         .semantics { this.selected = selected == index }
-                        .clickable(role = Role.Tab) { selected = index },
+                        .clickable(role = Role.Tab) { onSelected(index) },
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                         val color = if (selected == index) Color(0xff202420) else Color(0xff636863)
                         Icon(painterResource(item.second), contentDescription = null, tint = color, modifier = Modifier.size(17.dp))

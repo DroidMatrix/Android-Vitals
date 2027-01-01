@@ -20,4 +20,4 @@ The Kotlin Android app displays a centered greeting and checks GitHub for releas
 
 Build with Android SDK 35 and JDK 17: `./gradlew assembleDebug`.
 
-The alpha navigation bar uses [Haze](https://github.com/chrisbanes/haze) for its frosted effect and adapted [Lucide](https://lucide.dev/) icons (see `LUCIDE-LICENSE`). The three tabs currently change the selection only; their screens are not implemented yet.
+The alpha navigation bar uses [Haze](https://github.com/chrisbanes/haze) for its frosted effect and adapted [Lucide](https://lucide.dev/) icons (see `LUCIDE-LICENSE`). Dashboard shows the greeting, Settings contains the app version and update control, and Process is a placeholder.

@@ -2,6 +2,13 @@ package org.droidmatrix.androidvitals
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.View
 import androidx.core.content.FileProvider
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -28,15 +35,27 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(32, 32, 32, 32) }
-        status = TextView(this).apply { text = "Alpha • ${BuildConfig.VERSION_NAME}"; gravity = Gravity.CENTER }
-        button = Button(this).apply { text = "Check for updates" }
-        layout.addView(TextView(this).apply { text = "Hello World"; textSize = 28f; gravity = Gravity.CENTER })
-        layout.addView(status)
-        layout.addView(button)
+        val dp = resources.displayMetrics.density
+        fun px(value: Int) = (value * dp + 0.5f).toInt()
         val root = FrameLayout(this)
-        root.addView(layout, FrameLayout.LayoutParams(-1, -1))
-        root.addView(ComposeView(this).apply { setContent { BottomBar() } }, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+        val dashboard = TextView(this).apply { text = "Hello World"; textSize = 28f; gravity = Gravity.CENTER }
+        root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(18), px(16), px(18), px(16))
+            background = GradientDrawable().apply { setColor(Color.rgb(240, 238, 235)); cornerRadius = px(18).toFloat() }
+        }
+        card.addView(TextView(this).apply { text = "App version"; textSize = 18f; setTextColor(Color.BLACK); setTypeface(null, Typeface.BOLD) })
+        card.addView(TextView(this).apply { text = BuildConfig.VERSION_NAME; textSize = 15f; setTextColor(Color.DKGRAY) })
+        status = TextView(this).apply { text = ""; textSize = 14f; visibility = View.GONE }
+        card.addView(status)
+        button = Button(this).apply { text = "Check for updates"; isAllCaps = false }
+        card.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(12) })
+        root.addView(card, FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { setMargins(px(16), px(16), px(16), 0) })
+        var selected by mutableIntStateOf(savedInstanceState?.getInt("tab") ?: 0)
+        fun showTab(index: Int) { selected = index; dashboard.visibility = if (index == 0) View.VISIBLE else View.GONE; card.visibility = if (index == 2) View.VISIBLE else View.GONE }
+        showTab(selected)
+        root.addView(ComposeView(this).apply { setContent { BottomBar(selected) { showTab(it) } } }, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         setContentView(root)
         button.setOnClickListener { pendingApk?.let { install(it) } ?: checkForUpdates() }
     }
@@ -51,6 +70,7 @@ class MainActivity : ComponentActivity() {
 
     private fun checkForUpdates() {
         button.isEnabled = false
+        status.visibility = View.VISIBLE
         status.text = "Checking for updates…"
         Thread {
             try {
