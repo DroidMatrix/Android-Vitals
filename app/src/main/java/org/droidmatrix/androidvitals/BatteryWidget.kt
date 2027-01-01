@@ -40,7 +40,10 @@ class BatteryWidget : AppWidgetProvider() {
         }
         val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 70)
         val views = RemoteViews(context.packageName, R.layout.battery_widget).apply {
-            setTextViewText(R.id.widget_level, if (level >= 0 && scale > 0) "${level * 100 / scale}%" else "—")
+            val percent = if (level >= 0 && scale > 0) (level * 100 / scale).coerceIn(0, 100) else 0
+            setTextViewText(R.id.widget_level, if (level >= 0 && scale > 0) "$percent%" else "—")
+            setProgressBar(R.id.widget_progress, 100, percent, false)
+            setViewVisibility(R.id.widget_progress, if (height >= 110) View.VISIBLE else View.GONE)
             setTextViewText(R.id.widget_status, status)
             setTextViewText(R.id.widget_temperature, if (temp != Int.MIN_VALUE) String.format(Locale.getDefault(), "Battery temperature: %.1f °C", temp / 10.0) else "Temperature unavailable")
             setViewVisibility(R.id.widget_status, if (height >= 110) View.VISIBLE else View.GONE)
