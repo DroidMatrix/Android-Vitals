@@ -40,8 +40,28 @@ class MainActivity : ComponentActivity() {
         val dp = resources.displayMetrics.density
         fun px(value: Int) = (value * dp + 0.5f).toInt()
         val root = FrameLayout(this)
-        val dashboard = TextView(this).apply { text = "Hello World"; textSize = 28f; gravity = Gravity.CENTER }
-        root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
+        val dashboard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(18), px(16), px(18), px(16))
+            background = GradientDrawable().apply { setColor(Color.rgb(240, 238, 235)); cornerRadius = px(18).toFloat() }
+        }
+        dashboard.addView(TextView(this).apply { text = "Device information"; textSize = 18f; setTextColor(Color.BLACK); setTypeface(null, Typeface.BOLD) })
+        val details = mutableListOf(
+            "Manufacturer" to Build.MANUFACTURER,
+            "Model" to Build.MODEL,
+            "Device codename" to Build.DEVICE,
+            "Android version" to Build.VERSION.RELEASE,
+            "API level" to Build.VERSION.SDK_INT.toString(),
+            "Security patch" to Build.VERSION.SECURITY_PATCH
+        )
+        if (Build.VERSION.SDK_INT >= 31 && Build.SOC_MODEL != Build.UNKNOWN) details.add("Processor" to Build.SOC_MODEL)
+        details.forEach { (label, value) ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, px(8), 0, 0) }
+            row.addView(TextView(this).apply { text = label; textSize = 14f; setTextColor(Color.DKGRAY) }, LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(TextView(this).apply { text = value.ifBlank { "Unknown" }; textSize = 14f; setTextColor(Color.BLACK); gravity = Gravity.END }, LinearLayout.LayoutParams(0, -2, 1f))
+            dashboard.addView(row)
+        }
+        root.addView(dashboard, FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { setMargins(px(16), px(16), px(16), 0) })
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(18), px(16), px(18), px(16))
