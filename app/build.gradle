@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.compose'
 }
+def signingPath = System.getenv('ANDROID_VITALS_SIGNING_PROPERTIES') ?: "${System.getProperty('user.home')}/.config/android-vitals-signing/signing.properties"
+def signingFile = file(signingPath)
+def signingValues = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { signingValues.load(it) }
+def signingReady = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].every { signingValues.getProperty(it) }
+
 android {
     namespace 'org.droidmatrix.androidvitals'
     compileSdk 35
@@ -10,10 +18,20 @@ android {
         applicationId 'org.droidmatrix.androidvitals'
         minSdk 26
         targetSdk 35
-        versionCode 14
-        versionName '0.1.0'
+        versionCode 15
+        versionName '0.2.0-alpha.1'
     }
-    buildTypes { release { signingConfig signingConfigs.debug; minifyEnabled false } }
+    signingConfigs {
+        release {
+            if (signingReady) {
+                storeFile file(signingValues.getProperty('storeFile'))
+                storePassword signingValues.getProperty('storePassword')
+                keyAlias signingValues.getProperty('keyAlias')
+                keyPassword signingValues.getProperty('keyPassword')
+            }
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
     buildFeatures { compose true; buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = '17' }
@@ -26,4 +44,13 @@ dependencies {
     implementation "androidx.compose.foundation:foundation"
     implementation "androidx.compose.material3:material3"
     implementation "dev.chrisbanes.haze:haze:1.6.10"
+}
+
+// Never silently publish an unsigned or debug-signed release.
+tasks.configureEach { task ->
+    if (task.name == 'packageRelease') {
+        task.doFirst {
+            if (!signingReady) throw new GradleException('Release signing credentials are missing. See RELEASE_SIGNING.md.')
+        }
+    }
 }

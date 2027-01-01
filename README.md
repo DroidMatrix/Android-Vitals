@@ -16,10 +16,12 @@ Ideas, bug reports, and contributions are welcome. Open an issue to start a disc
 
 ## Updates and builds
 
-The app checks GitHub for stable releases and, when enabled, alpha releases. It downloads the release APK, checks the package, version and signing certificate, then opens the Android installer for user confirmation. The first update from alpha 1 or 2 must be downloaded from GitHub because those versions open the releases page. The initial builds use a debug signing key to remain compatible with existing installations. A future signing key change will require reinstalling unless a supported key rotation is arranged.
+The app checks GitHub for stable releases and, when enabled, alpha releases. It downloads the release APK, checks the package, version and signing certificate, then opens the Android installer for user confirmation. The first update from alpha 1 or 2 must be downloaded from GitHub because those versions open the releases page. Version 0.1.0 and earlier use a debug signing key. Future releases use a dedicated release key; see [release signing and migration](RELEASE_SIGNING.md).
 
 Build with Android SDK 35 and JDK 17: `./gradlew assembleRelease`.
 
 The navigation bar uses [Haze](https://github.com/chrisbanes/haze) for its frosted effect and adapted [Lucide](https://lucide.dev/) icons (see `LUCIDE-LICENSE`). Dashboard shows device information and cards for RAM, storage, battery, and battery temperature. The memory card displays physical RAM, swap, and ZRAM details where available. Values refresh when opening the dashboard. Settings contains the app version and update control. The Process tab was removed because Android restricts process visibility without additional access.
 
 Settings saves the update channel locally: Stable only excludes prereleases; Include alpha includes stable and alpha releases. Existing installations default to Include alpha.
+
+The battery home-screen widget can be resized to show charge, status, and temperature. It refreshes periodically, when power connects or disconnects, and when tapped; readings are not continuously live.
