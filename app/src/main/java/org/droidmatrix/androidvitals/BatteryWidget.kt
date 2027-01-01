@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Bundle
 import android.view.View
+import android.util.TypedValue
 import android.widget.RemoteViews
 import java.util.Locale
 
@@ -39,9 +40,12 @@ class BatteryWidget : AppWidgetProvider() {
             else -> "Status unavailable"
         }
         val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 70)
+        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
         val views = RemoteViews(context.packageName, R.layout.battery_widget).apply {
             val percent = if (level >= 0 && scale > 0) (level * 100 / scale).coerceIn(0, 100) else 0
             setTextViewText(R.id.widget_level, if (level >= 0 && scale > 0) "$percent%" else "—")
+            setViewVisibility(R.id.widget_title, if (width >= 190) View.VISIBLE else View.GONE)
+            setTextViewTextSize(R.id.widget_level, TypedValue.COMPLEX_UNIT_SP, if (width < 150) 20f else 30f)
             setProgressBar(R.id.widget_progress, 100, percent, false)
             setViewVisibility(R.id.widget_progress, if (height >= 110) View.VISIBLE else View.GONE)
             setTextViewText(R.id.widget_status, status)
