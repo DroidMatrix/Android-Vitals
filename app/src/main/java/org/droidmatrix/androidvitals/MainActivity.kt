@@ -22,6 +22,8 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import org.json.JSONArray
 import java.io.File
@@ -34,6 +36,7 @@ class MainActivity : ComponentActivity() {
     private var awaitingPermission = false
     private lateinit var status: TextView
     private lateinit var button: Button
+    private lateinit var channels: RadioGroup
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,9 +56,30 @@ class MainActivity : ComponentActivity() {
         card.addView(status)
         button = Button(this).apply { text = "Check for updates"; isAllCaps = false }
         card.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(12) })
-        root.addView(card, FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { setMargins(px(16), px(16), px(16), 0) })
+        val channelCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(18), px(16), px(18), px(16))
+            background = GradientDrawable().apply { setColor(Color.rgb(240, 238, 235)); cornerRadius = px(18).toFloat() }
+        }
+        channelCard.addView(TextView(this).apply { text = "Update channel"; textSize = 18f; setTextColor(Color.BLACK); setTypeface(null, Typeface.BOLD) })
+        channels = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        val stable = RadioButton(this).apply { id = View.generateViewId(); text = "Stable only" }
+        val alpha = RadioButton(this).apply { id = View.generateViewId(); text = "Include alpha" }
+        channels.addView(stable); channels.addView(alpha)
+        channels.check(if (getPreferences(MODE_PRIVATE).getBoolean("include_alpha", true)) alpha.id else stable.id)
+        channels.setOnCheckedChangeListener { _, checkedId ->
+            getPreferences(MODE_PRIVATE).edit().putBoolean("include_alpha", checkedId == alpha.id).apply()
+            pendingApk = null
+            status.visibility = View.GONE
+            button.text = "Check for updates"
+        }
+        channelCard.addView(channels)
+        val settings = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        settings.addView(card)
+        settings.addView(channelCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(12) })
+        root.addView(settings, FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { setMargins(px(16), px(16), px(16), 0) })
         var selected by mutableIntStateOf((savedInstanceState?.getInt("tab") ?: 0).coerceIn(0, 1))
-        fun showTab(index: Int) { selected = index; if (index == 0) dashboard.refresh(); dashboard.visibility = if (index == 0) View.VISIBLE else View.GONE; card.visibility = if (index == 1) View.VISIBLE else View.GONE }
+        fun showTab(index: Int) { selected = index; if (index == 0) dashboard.refresh(); dashboard.visibility = if (index == 0) View.VISIBLE else View.GONE; settings.visibility = if (index == 1) View.VISIBLE else View.GONE }
         showTab(selected)
         root.addView(ComposeView(this).apply { setContent { BottomBar(selected) { showTab(it) } } }, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         setContentView(root)
@@ -78,6 +102,8 @@ class MainActivity : ComponentActivity() {
 
     private fun checkForUpdates() {
         button.isEnabled = false
+        for (i in 0 until channels.childCount) channels.getChildAt(i).isEnabled = false
+        val includeAlpha = getPreferences(MODE_PRIVATE).getBoolean("include_alpha", true)
         status.visibility = View.VISIBLE
         status.text = "Checking for updates…"
         Thread {
@@ -89,11 +115,11 @@ class MainActivity : ComponentActivity() {
                     if (connection.responseCode != 200) error("GitHub returned ${connection.responseCode}")
                     JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
                 } finally { connection.disconnect() }
-                val latest = (0 until releases.length()).map { releases.getJSONObject(it) }.filter { !it.optBoolean("draft") }
+                val latest = (0 until releases.length()).map { releases.getJSONObject(it) }.filter { !it.optBoolean("draft") && (!it.optBoolean("prerelease") || (includeAlpha && it.optString("tag_name").contains("alpha", ignoreCase = true))) }
                     .maxByOrNull { it.optString("published_at") }
                 val tag = latest?.optString("tag_name").orEmpty()
                 if (latest == null || tag.removePrefix("v") == BuildConfig.VERSION_NAME) {
-                    ui { status.text = if (latest == null) "No releases available yet." else "You have the latest release."; button.isEnabled = true }
+                    ui { status.text = if (latest == null) if (includeAlpha) "No releases available yet." else "No stable releases available yet." else "You have the latest release."; enableUpdateControls() }
                     return@Thread
                 }
                 val assets = latest.getJSONArray("assets")
@@ -122,9 +148,9 @@ class MainActivity : ComponentActivity() {
                     require(hash.equals(digest.substringAfter(':'), true)) { "Checksum mismatch" }
                 }
                 verifyApk(file)
-                ui { pendingApk = file; status.text = "Update $tag downloaded and verified."; button.text = "Install update"; button.isEnabled = true; install(file) }
+                ui { pendingApk = file; status.text = "Update $tag downloaded and verified."; button.text = "Install update"; enableUpdateControls(); install(file) }
             } catch (_: Exception) {
-                ui { status.text = "Could not download or verify the update. Try again."; button.isEnabled = true }
+                ui { status.text = "Could not download or verify the update. Try again."; enableUpdateControls() }
             }
         }.start()
     }
@@ -142,6 +168,8 @@ class MainActivity : ComponentActivity() {
         val currentSigners = if (Build.VERSION.SDK_INT >= 28) installed.signingInfo?.apkContentsSigners else installed.signatures
         require(!archiveSigners.isNullOrEmpty() && !currentSigners.isNullOrEmpty() && archiveSigners.toSet() == currentSigners.toSet())
     }
+
+    private fun enableUpdateControls() { button.isEnabled = true; for (i in 0 until channels.childCount) channels.getChildAt(i).isEnabled = true }
 
     private fun install(file: File) {
         if (!packageManager.canRequestPackageInstalls()) {
