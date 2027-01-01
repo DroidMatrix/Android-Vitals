@@ -91,7 +91,8 @@ class MainActivity : ComponentActivity() {
                     if (connection.responseCode != 200) error("GitHub returned ${connection.responseCode}")
                     JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
                 } finally { connection.disconnect() }
-                val latest = (0 until releases.length()).map { releases.getJSONObject(it) }.firstOrNull { !it.optBoolean("draft") }
+                val latest = (0 until releases.length()).map { releases.getJSONObject(it) }.filter { !it.optBoolean("draft") }
+                    .maxByOrNull { it.optString("published_at") }
                 val tag = latest?.optString("tag_name").orEmpty()
                 if (latest == null || tag.removePrefix("v") == BuildConfig.VERSION_NAME) {
                     ui { status.text = if (latest == null) "No releases available yet." else "You have the latest release."; button.isEnabled = true }
