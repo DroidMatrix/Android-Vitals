@@ -54,7 +54,7 @@ class BatteryWidget : AppWidgetProvider() {
             val estimate = if (chargingTime > 0) {
                 val minutes = (chargingTime + 59999) / 60000
                 "About ${minutes / 60}h ${minutes % 60}m until full"
-            } else if (status == "Discharging") "Time remaining unavailable" else "Charge estimate unavailable"
+            } else if (status == "Discharging") BatteryEstimate.read(context, BatteryManager.BATTERY_STATUS_DISCHARGING) else { BatteryEstimate.read(context, battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1); "Charge estimate unavailable" }
             setTextViewText(R.id.widget_estimate, estimate)
             setTextViewText(R.id.widget_temperature, if (temp != Int.MIN_VALUE) String.format(Locale.getDefault(), "Battery temperature: %.1f °C", temp / 10.0) else "Temperature unavailable")
             setViewVisibility(R.id.widget_estimate, if (height >= 110) View.VISIBLE else View.GONE)

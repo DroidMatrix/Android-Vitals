@@ -25,3 +25,5 @@ The navigation bar uses [Haze](https://github.com/chrisbanes/haze) for its frost
 Settings saves the update channel locally: Stable only excludes prereleases; Include alpha includes stable and alpha releases. Existing installations default to Include alpha.
 
 The battery home-screen widget can be resized to show charge, status, and temperature. It refreshes periodically, when power connects or disconnects, and when tapped; readings are not continuously live.
+
+The discharge estimate uses the phone's charge counter and recent reported average current. It requires at least three spaced readings, shows a learning or unavailable state otherwise, and is only an approximation. Readings are collected when the dashboard or widget refreshes; they are not sampled continuously.

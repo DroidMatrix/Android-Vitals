@@ -89,6 +89,9 @@ class DashboardView(context: Context) : ScrollView(context) {
         deviceVitals.addView(separator())
         row(deviceVitals, "Battery", if (batteryLevel >= 0 && batteryScale > 0) "${batteryLevel * 100 / batteryScale}%" else "Unavailable")
         deviceVitals.addView(separator())
+        val batteryStatus = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        row(deviceVitals, "Time remaining", BatteryEstimate.read(context, batteryStatus))
+        deviceVitals.addView(separator())
         row(deviceVitals, "Battery temperature", if (temp != Int.MIN_VALUE) String.format(Locale.getDefault(), "%.1f °C", temp / 10.0) else "Unavailable")
         content.addView(deviceVitals, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
     }
