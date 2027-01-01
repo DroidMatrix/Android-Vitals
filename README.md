@@ -16,7 +16,7 @@ Ideas, bug reports, and contributions are welcome. Open an issue to start a disc
 
 ## Alpha
 
-The first Kotlin Android app displays a centered greeting and can check GitHub for releases, including prereleases. The update button opens the releases page; Android handles downloading and installing an APK. This alpha is a debug-signed build intended for early testing; future builds signed with a different key cannot update it in place.
+The Kotlin Android app displays a centered greeting and checks GitHub for releases, including prereleases. It downloads the release APK, checks the package, version and signing certificate, then opens the Android installer for user confirmation. The first update from alpha 1 or 2 must be downloaded from GitHub because those versions open the releases page. This alpha is a debug-signed build intended for early testing; future builds signed with a different key cannot update it in place.
 
 Build with Android SDK 35 and JDK 17: `./gradlew assembleDebug`.
 
