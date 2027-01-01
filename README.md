@@ -20,4 +20,4 @@ The Kotlin Android app displays a centered greeting and checks GitHub for releas
 
 Build with Android SDK 35 and JDK 17: `./gradlew assembleDebug`.
 
-The alpha navigation bar uses [Haze](https://github.com/chrisbanes/haze) for its frosted effect and adapted [Lucide](https://lucide.dev/) icons (see `LUCIDE-LICENSE`). Dashboard shows device information and cards for RAM, storage, battery, and battery temperature. The memory card displays physical RAM, swap, and ZRAM details where available. Values refresh when opening the dashboard. Settings contains the app version and update control, and Process is a placeholder.
+The alpha navigation bar uses [Haze](https://github.com/chrisbanes/haze) for its frosted effect and adapted [Lucide](https://lucide.dev/) icons (see `LUCIDE-LICENSE`). Dashboard shows device information and cards for RAM, storage, battery, and battery temperature. The memory card displays physical RAM, swap, and ZRAM details where available. Values refresh when opening the dashboard. Settings contains the app version and update control, and Process shows the app’s own process; Android restricts broader visibility and CPU metrics.

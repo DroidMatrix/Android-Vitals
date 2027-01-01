@@ -42,6 +42,8 @@ class MainActivity : ComponentActivity() {
         val root = FrameLayout(this)
         val dashboard = DashboardView(this)
         root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
+        val processView = ProcessView(this)
+        root.addView(processView, FrameLayout.LayoutParams(-1, -1))
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(18), px(16), px(18), px(16))
@@ -55,7 +57,7 @@ class MainActivity : ComponentActivity() {
         card.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(12) })
         root.addView(card, FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { setMargins(px(16), px(16), px(16), 0) })
         var selected by mutableIntStateOf(savedInstanceState?.getInt("tab") ?: 0)
-        fun showTab(index: Int) { selected = index; if (index == 0) dashboard.refresh(); dashboard.visibility = if (index == 0) View.VISIBLE else View.GONE; card.visibility = if (index == 2) View.VISIBLE else View.GONE }
+        fun showTab(index: Int) { selected = index; if (index == 0) dashboard.refresh(); if (index == 1) processView.refresh(); processView.visibility = if (index == 1) View.VISIBLE else View.GONE; dashboard.visibility = if (index == 0) View.VISIBLE else View.GONE; card.visibility = if (index == 2) View.VISIBLE else View.GONE }
         showTab(selected)
         root.addView(ComposeView(this).apply { setContent { BottomBar(selected) { showTab(it) } } }, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         setContentView(root)
