@@ -23,7 +23,6 @@ class DashboardView(context: Context) : ScrollView(context) {
     private val density = resources.displayMetrics.density
     private fun dp(value: Int) = (density * value + 0.5f).toInt()
     private val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(90)) }
-    private var expanded = false
 
     init { isFillViewport = false; clipToPadding = false; addView(content); refresh() }
     private fun surface() = GradientDrawable().apply { setColor(Color.rgb(240, 238, 235)); cornerRadius = dp(18).toFloat() }
@@ -70,34 +69,27 @@ class DashboardView(context: Context) : ScrollView(context) {
         val swapTotal = stats["SwapTotal"]
         val swapFree = stats["SwapFree"]
         val swapUsed = if (swapTotal != null && swapFree != null && swapFree <= swapTotal) swapTotal - swapFree else null
-        val grid = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        val first = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        val second = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        fun tile(title: String, value: String, click: (() -> Unit)? = null): LinearLayout {
-            return card().apply {
-                addView(label(title, 15f, true)); addView(separator()); addView(label(value, 16f))
-                if (click != null) { isClickable = true; isFocusable = true; contentDescription = "$title, $value, ${if (expanded) "collapse" else "expand"} details"; setOnClickListener { click() } }
-            }
-        }
-        fun addTile(parent: LinearLayout, child: LinearLayout, right: Boolean) { parent.addView(child, LinearLayout.LayoutParams(0, -2, 1f).apply { if (right) marginStart = dp(8) else marginEnd = dp(8) }) }
-        addTile(first, tile("RAM", "${bytes(memory.availMem)} available") { expanded = !expanded; refresh() }, false)
-        addTile(first, tile("Storage", "${bytes(fs.totalBytes - fs.availableBytes)} / ${bytes(fs.totalBytes)}"), true)
-        addTile(second, tile("Battery", if (batteryLevel >= 0 && batteryScale > 0) "${batteryLevel * 100 / batteryScale}%" else "Unavailable"), false)
-        addTile(second, tile("Battery temperature", if (temp != Int.MIN_VALUE) String.format(Locale.getDefault(), "%.1f °C", temp / 10.0) else "Unavailable"), true)
-        grid.addView(first, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        grid.addView(second, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        content.addView(grid)
-        if (expanded) {
-            val detail = card(); detail.addView(label("Memory", 18f, true)); detail.addView(separator())
-            detail.addView(label("Physical RAM", 15f, true))
-            detail.addView(label("${bytes(memory.totalMem)} total · ${bytes(memory.availMem)} available"))
-            detail.addView(label(if (memory.lowMemory) "Android reports low memory" else "Android memory status: normal"))
-            detail.addView(separator()); detail.addView(label("Swap", 15f, true))
-            detail.addView(label(if (swapUsed != null && swapTotal != null) "${bytes(swapUsed)} used / ${bytes(swapTotal)} total" else "Unavailable"))
-            detail.addView(separator()); detail.addView(label("ZRAM", 15f, true))
-            detail.addView(label(zramUsed()?.let { "${bytes(it)} physical RAM used" } ?: "Physical RAM used: unavailable"))
-            detail.addView(label("Compressed swap stored in RAM"))
-            content.addView(detail, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        }
+        val detail = card()
+        detail.addView(label("Memory", 18f, true))
+        detail.addView(separator())
+        row(detail, "Physical RAM", "${bytes(memory.totalMem)} total")
+        row(detail, "Available", bytes(memory.availMem))
+        detail.addView(separator())
+        row(detail, "Swap", if (swapUsed != null && swapTotal != null) "${bytes(swapUsed)} / ${bytes(swapTotal)}" else "Unavailable")
+        detail.addView(label("Used / total", 12f))
+        detail.addView(separator())
+        row(detail, "ZRAM", zramUsed()?.let { String.format(Locale.getDefault(), "%.0f MiB", it / 1048576.0) } ?: "Unavailable")
+        detail.addView(label("Physical RAM used by compressed swap", 12f))
+        content.addView(detail, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+
+        val deviceVitals = card()
+        deviceVitals.addView(label("Device vitals", 18f, true))
+        deviceVitals.addView(separator())
+        row(deviceVitals, "Storage used", "${bytes(fs.totalBytes - fs.availableBytes)} / ${bytes(fs.totalBytes)}")
+        deviceVitals.addView(separator())
+        row(deviceVitals, "Battery", if (batteryLevel >= 0 && batteryScale > 0) "${batteryLevel * 100 / batteryScale}%" else "Unavailable")
+        deviceVitals.addView(separator())
+        row(deviceVitals, "Battery temperature", if (temp != Int.MIN_VALUE) String.format(Locale.getDefault(), "%.1f °C", temp / 10.0) else "Unavailable")
+        content.addView(deviceVitals, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
     }
 }
