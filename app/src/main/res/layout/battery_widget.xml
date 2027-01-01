@@ -1,13 +1,14 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_background" android:orientation="vertical" android:padding="12dp">
+    android:background="@drawable/widget_background" android:orientation="vertical" android:padding="8dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="8dp" android:src="@drawable/widget_battery_icon" android:contentDescription="@null" />
-        <TextView android:id="@+id/widget_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="Battery" android:textColor="#333C35" android:textSize="14sp" android:textStyle="bold" />
-        <TextView android:id="@+id/widget_level" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textColor="#15261C" android:textSize="30sp" android:textStyle="bold" />
+        <ImageView android:id="@+id/widget_ring" android:layout_width="52dp" android:layout_height="52dp" android:contentDescription="Battery level" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="6dp">
+            <TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:text="Battery" android:textColor="#333C35" android:textSize="14sp" android:textStyle="bold" />
+            <TextView android:id="@+id/widget_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:textColor="#47564A" android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
-    <ProgressBar android:id="@+id/widget_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="8dp" android:max="100" android:progressDrawable="@drawable/widget_progress" />
     <LinearLayout android:id="@+id/widget_spacer" android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" />
-    <TextView android:id="@+id/widget_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#47564A" android:textSize="14sp" />
-    <TextView android:id="@+id/widget_temperature" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="#47564A" android:textSize="14sp" />
+    <TextView android:id="@+id/widget_estimate" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#47564A" android:textSize="12sp" />
+    <TextView android:id="@+id/widget_temperature" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="#47564A" android:textSize="12sp" />
 </LinearLayout>
